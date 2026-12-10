@@ -68,7 +68,8 @@ window.CMRelogio=(()=>{
 })();
 </script>
 
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#087f5b"><title>Fita · Corta-Mato</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#087f5b"><title>Fita · Corta-Mato</title>
 <style>
 :root{color-scheme:dark;--mint:#75f0c5;--muted:#9bb0cf;--line:rgba(255,255,255,.14)}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#091022;color:#f4f7ff;font:16px system-ui,-apple-system,sans-serif}main{max-width:650px;margin:auto;padding:22px 16px calc(85px + env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}h1{margin:0;font-size:30px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}.panel{padding:20px;border:1px solid var(--line);border-radius:18px;background:#131d36;margin:0 0 16px}label{display:block;margin:12px 0 8px;color:var(--muted);font-size:14px}input,select{width:100%;min-height:48px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1224;color:#f4f7ff;font:inherit}button{min-height:50px;padding:12px 17px;border:1px solid var(--line);border-radius:12px;background:#1c2945;color:#f4f7ff;font:700 16px system-ui;cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:var(--mint);color:#09271e;border:0}.danger{background:#d52e49;color:white;border:0}.enter{width:100%;margin-top:16px}.status{color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0}.error{color:#fda4af}.success{color:var(--mint)}#fita-pendentes{margin:0 0 14px;color:var(--muted);font-size:14px}dl{margin:0}dt{color:var(--muted);font-size:14px;margin:0 0 6px}dd{margin:0;overflow-wrap:anywhere}.dorsal{font-size:clamp(64px,18vw,110px);font-weight:900;line-height:1.1;letter-spacing:-3px}.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin-top:24px}.escalao{font-size:24px;font-weight:750}.fitas{font-size:32px;font-weight:800;color:var(--mint)}.actions{display:flex;gap:12px;margin-top:26px}.actions button{min-height:74px;font-size:23px}.actions .primary{flex:1}.actions .danger{width:90px;font-size:32px}#fita-vazio{padding:42px 20px;text-align:center;color:var(--muted);line-height:1.6}#fita-feedback{min-height:24px;line-height:1.5;font-size:15px}footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#091022;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px;line-height:1.5}footer strong{color:var(--mint)}@media(max-width:400px){.panel{padding:16px}.fields{grid-template-columns:minmax(0,1fr)}.actions button{font-size:20px}.actions .danger{width:76px}.escalao{font-size:22px}}
 </style><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -97,7 +98,7 @@ const CMFita=(()=>{
    if(acao==='desclassificar' && !fitas(prova,r))throw Error('Este escalão não tem fitas associadas. Só pode validar a chegada.');
   }
   if(acao==='repor' && !r.desqualificado)return {changed:false,resultado:r};
-  r.desqualificado=acao==='desclassificar';r.fita={estado:r.desqualificado?'desclassificado':'validado',revisao:revisao+1,operacao:opcoes.operacao || globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};
+  r.desqualificado=acao==='desclassificar';r.fita={estado:r.desqualificado?'desclassificado':'validado',origem:opcoes.origem||'gestao',revisao:revisao+1,operacao:opcoes.operacao || globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};
   return {changed:true,resultado:r};
  }
  function mesclar(estado,fonte){
@@ -133,7 +134,7 @@ const CMPartilhaResultados=(()=>{
  function projetar(prova){
   const alunos=prova.participantes || [],voluntarios=alunos.filter(a=>a.voluntario),porDorsal=new Map(alunos.map((a,i)=>[String(a.dorsal),{a,i}]));
   const out=campos(prova,['id','nome','nomeEscola','tituloDorsal','anoLetivo','dataProva']);
-  out.escaloesConfig=Object.fromEntries(Object.entries(prova.escaloesConfig || {}).map(([id,cfg])=>[id,campos(cfg,['nome','ativo','voltas','distanciaMetros','horaArranqueMs','horaFimMs','reinicioMs','anoMin','anoMax'])]));
+  out.escaloesConfig=Object.fromEntries(Object.entries(prova.escaloesConfig || {}).map(([id,cfg])=>[id,campos(cfg,['nome','ativo','voltas','distanciaMetros','horaArranqueMs','horaFimMs','reinicioMs','revisaoPista','anoMin','anoMax'])]));
   // Process numbers become local join keys. Unclassified pupils contribute only
   // category/count data; the public document contains no account or consent data.
   out.participantes=alunos.flatMap((a,i)=>a.voluntario?[]:[{...campos(a,['dorsal','ano','turma','escalaoId','genero','ativo','alf','nee','limitacoesFuncionais']),processo:'p'+i}]);
@@ -713,17 +714,67 @@ const firebaseConfig = {apiKey:'AIzaSyCjIzuSpPzQwBs0HIh4HI5ckL63IGzNzVk',authDom
 const fitaEl=id=>document.getElementById(id);
 let estadoFita={provas:[]},acessoFita=null,dbFita=null,refFita=null,observadorFita=null,ligacaoFita=false,enviandoFita=false,autenticandoFita=false,sequenciaEstadoFita=0;
 const provaInicialFita=new URLSearchParams(location.search).get('prova') || '';let preselecionouFita=false;
+// O acesso pertence ao separador e à prova. A credencial persiste durante recargas e suspensão.
+function sessaoDaProva(servico){
+ const chave='cm.sessao.'+servico;
+ let geracao=0,emCurso=false;
+ const administrador=c=>c&&(c.tipo==='administrador'||c.user==='admin'&&!c.tipo);
+ function credencial(data,p,conta){
+  const dono=(data.utilizadores||[]).find(c=>c.user===(p?.criador||'admin'));
+  if(!p||p.deleted||!dono?.pass||!conta?.pass||conta.user!==dono.user&&!administrador(conta))return null;
+  return {id:p.id,provaId:p.id,user:dono.user,pass:dono.pass,authVersion:Number(dono.authVersion||1),
+   operador:conta.user,segredo:conta.pass,versao:Number(conta.authVersion||1)};
+ }
+ function valida(data,p,a){
+  const atual=a&&credencial(data,p,(data.utilizadores||[]).find(c=>c.user===a.operador));
+  return !!atual&&Object.keys(atual).every(k=>atual[k]===a[k]);
+ }
+ async function assinatura(a,sal){
+  const bytes=new TextEncoder().encode(JSON.stringify([chave,sal,a.id,a.user,a.authVersion,a.pass,a.operador,a.versao,a.segredo]));
+  const hash=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+ }
+ function sair(){geracao++;try{sessionStorage.removeItem(chave);}catch{}}
+ function iniciar(data,p,password){
+  const contas=data.utilizadores||[],dono=contas.find(c=>c.user===(p.criador||'admin'));
+  const a=credencial(data,p,dono?.pass===password?dono:contas.find(c=>administrador(c)&&c.pass===password));
+  if(!a)return null;
+  sair();const versao=geracao;
+  if(globalThis.crypto?.subtle){const sal=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+   assinatura(a,sal).then(hash=>{if(geracao===versao)sessionStorage.setItem(chave,JSON.stringify({id:p.id,operador:a.operador,sal,hash}));}).catch(()=>{});}
+  return a;
+ }
+ async function retomar(estado,aceitar){
+  if(emCurso)return;
+  try{
+   const guardado=JSON.parse(sessionStorage.getItem(chave)||'null');if(!guardado)return;
+   const data=estado(),p=data.provas?.find(p=>p.id===guardado.id);
+   if(!p||!data.utilizadores?.length)return;
+   const a=credencial(data,p,data.utilizadores.find(c=>c.user===guardado.operador)),versao=geracao;
+   emCurso=true;const hash=a&&await assinatura(a,guardado.sal);
+   if(geracao!==versao)return;
+   if(!a||guardado.hash!==hash){sair();return;}
+   const ultimo=estado();if(valida(ultimo,ultimo.provas?.find(p=>p.id===a.id),a))aceitar(a);
+  }catch{}finally{emCurso=false;}
+ }
+ return {iniciar,valida,retomar,sair};
+}
+const sessaoFita=sessaoDaProva('fita'+(provaInicialFita?'.'+provaInicialFita:''));
 function contaFita(data,proof){return (data.utilizadores || []).find(c=>c.user===(proof?.criador || 'admin'));}
 function acessoFitaValido(data=estadoFita,credencial=acessoFita){
  const prova=(data.provas || []).find(p=>p.id===credencial?.provaId && !p.deleted),conta=contaFita(data,prova);
- return !!(prova && conta && credencial && conta.user===credencial.user && conta.pass===credencial.pass && Number(conta.authVersion || 1)===credencial.authVersion);
+ return sessaoFita.valida(data,prova,credencial);
 }
 function bloquearAcessoFita(mensagem=''){
- acessoFita=null;fitaEl('fita-password').value='';fitaEl('fita-feedback').textContent='';fitaEl('fita-acesso-erro').textContent=mensagem;renderFita();
+ sessaoFita.sair();acessoFita=null;fitaEl('fita-password').value='';fitaEl('fita-feedback').textContent='';fitaEl('fita-acesso-erro').textContent=mensagem;renderFita();
 }
-function alterarProvaFita(){if(acessoFita)bloquearAcessoFita();fitaEl('fita-acesso-erro').textContent='';}
+function alterarProvaFita(){sessaoFita.sair();if(acessoFita)bloquearAcessoFita();fitaEl('fita-acesso-erro').textContent='';}
 function atualizarEstadoFita(data){
  if(!Array.isArray(data?.provas))return;estadoFita=data;sequenciaEstadoFita++;
+ if(!acessoFita&&!autenticandoFita)sessaoFita.retomar(()=>estadoFita,a=>{
+  if(acessoFita||autenticandoFita||fitaEl('fita-password').value)return;
+  acessoFita=a;renderFita();
+ });
  if(acessoFita && !acessoFitaValido())bloquearAcessoFita('O acesso expirou. Introduza novamente a password da prova.');else renderFita();
 }
 function renderFita(){
@@ -744,7 +795,7 @@ async function validarAcessoFita(event){
  try{
   const snapshot=await refFita.get({source:'server'});if(!snapshot.exists)throw Error('Não existem dados da prova.');const data=snapshot.data(),proof=(data.provas || []).find(p=>p.id===provaId && !p.deleted),conta=contaFita(data,proof);
   if(!proof || !conta || !conta.pass || (conta.pass!==password&&!cmAdminComPassword(data,password)))throw Error('Password incorreta ou prova indisponível.');if(fitaEl('fita-prova').value!==provaId)return;
-  acessoFita={provaId,user:conta.user,pass:conta.pass,authVersion:Number(conta.authVersion || 1)};fitaEl('fita-password').value='';fitaEl('fita-acesso-erro').textContent='';atualizarEstadoFita(data);
+  acessoFita=sessaoFita.iniciar(data,proof,password);fitaEl('fita-password').value='';fitaEl('fita-acesso-erro').textContent='';atualizarEstadoFita(data);
  }catch(error){fitaEl('fita-acesso-erro').textContent=error.message || 'Não foi possível aceder à prova.';fitaEl('fita-password').value='';}
  finally{autenticandoFita=false;renderFita();}
 }
@@ -1090,5 +1141,209 @@ window.CMPercursoLeitor=(()=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
  return {iniciar,atualizar:agendar};
 })();
-</script></body><!-- __EOF_INTEGRITY_CHECK_PASSED_2026__ -->
+</script><style id="cm-fita-ecra">
+/* Telemóveis de 390-460 px: a faixa de créditos passa a duas linhas em vez de cortar o texto. */
+@media(max-width:460px){body.cmp.visual-reader.visual-v2{--h-credit:44px}body.cmp.visual-reader.visual-v2 footer.credit-bar{white-space:normal;line-height:16px!important;font-size:11.5px!important;padding:5px 10px!important}body.cmp.visual-reader.visual-v2 footer.credit-bar .credit-sep{margin:0 4px}}
+
+/* TELEMÓVEL · depois de entrar na prova, a fita ocupa o ecrã inteiro (acima da faixa de créditos). */
+.fita-ecra-topo{display:none}
+html:has(body.fita-ecra),body.cmp.visual-reader.visual-v2.fita-ecra{overflow:hidden!important}
+body.cmp.visual-reader.visual-v2.fita-ecra .fita-ecra-topo{position:fixed;z-index:6003;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#05080f;color:#fff;box-shadow:0 1px 0 #ffffff1f}
+.fita-ecra-titulo{flex:1;min-width:0;display:grid;gap:2px}
+.fita-ecra-titulo strong{color:#fff;font:800 17px/1.2 var(--f-body,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fita-ecra-titulo span{color:#c9d3e2;font:600 13px/1.3 var(--f-body,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cmp.visual-reader.visual-v2.fita-ecra .fita-ecra-topo button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:0 14px!important;border:1.5px solid #ffffff8c!important;border-radius:999px!important;background:#ffffff14!important;color:#fff!important;font:700 14px var(--f-body,system-ui)!important;box-shadow:none!important;cursor:pointer;white-space:nowrap}
+body.cmp.visual-reader.visual-v2.fita-ecra .fita-ecra-topo button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-app{position:fixed!important;inset:var(--fita-topo,64px) 0 calc(var(--h-credit,40px) + env(safe-area-inset-bottom,0px)) 0!important;z-index:6000;display:flex!important;flex-direction:column;gap:10px;margin:0!important;padding:12px!important;background:var(--c-bg,#f3f5f8)!important;overflow:auto;overscroll-behavior:contain}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-pendentes{display:none!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-cartao:not([hidden]){flex:1 0 auto;display:flex!important;flex-direction:column;min-height:min(100%,420px);margin:0!important;padding:16px!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-cartao>.visual-reader-step{display:none!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-cartao>dl:first-of-type{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-dorsal{font-size:clamp(88px,min(36vw,24dvh),260px)!important;line-height:1!important;letter-spacing:-.04em!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-cartao .fields{margin-top:14px!important;align-items:end}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-escalao{font-size:clamp(20px,5.6vw,32px)!important;line-height:1.15}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-numero{font-size:clamp(30px,8.5vw,48px)!important;line-height:1.1}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-cartao .actions{margin-top:16px!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-cartao .actions button{min-height:clamp(76px,12dvh,110px)!important;font-size:clamp(23px,6.5vw,30px)!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-cartao .actions .danger{width:clamp(90px,26vw,130px)!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-vazio:not([hidden]){flex:1 0 auto;display:grid!important;place-items:center;margin:0!important;font-size:clamp(18px,5vw,24px)!important}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-feedback{flex:none;margin:0!important;text-align:center;font-weight:700}
+body.cmp.visual-reader.visual-v2.fita-ecra #fita-feedback:empty{display:none}
+</style>
+<script id="cm-fita-ecra-js">
+/* Telemóvel: depois de entrar na prova, a fita ocupa o ecrã inteiro. Só apresentação. */
+(()=>{
+ const el=id=>document.getElementById(id);
+ const telemovel=matchMedia('(max-width: 900px), (pointer: coarse)');
+ let topo=null,nomeProva=null,pendentes=null,emEcra=false,pedimosEcraNavegador=false,iniciado=false;
+ function criar(){
+  if(topo||!el('fita-app'))return;
+  topo=document.createElement('div');topo.className='fita-ecra-topo';
+  const titulo=document.createElement('div');titulo.className='fita-ecra-titulo';
+  nomeProva=document.createElement('strong');pendentes=document.createElement('span');titulo.append(nomeProva,pendentes);
+  const trocar=document.createElement('button');trocar.type='button';
+  // Com um SVG lá dentro, a camada visual da página não acrescenta outro ícone.
+  trocar.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>';
+  trocar.append(document.createTextNode('Trocar prova'));
+  trocar.addEventListener('click',()=>el('fita-trocar')?.click());
+  topo.append(titulo,trocar);document.body.append(topo);
+ }
+ function sairEcraNavegador(){if(pedimosEcraNavegador&&!window.cmModoApp&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});pedimosEcraNavegador=false;}
+ function aplicar(){
+  if(!topo)return;
+  const deve=telemovel.matches&&!el('fita-app').hidden;
+  if(deve!==emEcra){emEcra=deve;document.body.classList.toggle('fita-ecra',deve);if(!deve)sairEcraNavegador();}
+  if(emEcra){
+   nomeProva.textContent=el('fita-prova')?.selectedOptions?.[0]?.textContent?.trim()||'Fita';
+   pendentes.textContent=el('fita-pendentes')?.textContent?.trim()||'';
+   document.body.style.setProperty('--fita-topo',topo.offsetHeight+'px');
+  }
+ }
+ function iniciar(){
+  if(iniciado)return;criar();if(!topo)return;iniciado=true;
+  // O ecrã inteiro do navegador tem de ser pedido no próprio toque em «Entrar».
+  el('fita-entrar')?.addEventListener('click',()=>{
+   if(!telemovel.matches||!el('fita-prova')?.value||!el('fita-password')?.value||document.fullscreenElement||!document.documentElement.requestFullscreen)return;
+   pedimosEcraNavegador=true;
+   document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{pedimosEcraNavegador=false;});
+   // Se a password estiver errada, sai do ecrã inteiro do navegador.
+   setTimeout(()=>{if(!emEcra)sairEcraNavegador();},4000);
+  },{capture:true});
+  const observar=new MutationObserver(aplicar);
+  if(el('fita-app'))observar.observe(el('fita-app'),{attributes:true,attributeFilter:['hidden']});
+  for(const id of ['fita-pendentes','fita-prova'])if(el(id))observar.observe(el(id),{childList:true,characterData:true,subtree:true});
+  telemovel.addEventListener?.('change',aplicar);window.addEventListener('resize',aplicar);
+  aplicar();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
+})();
+</script>
+<script id="cm-termo">
+// ---------- «Aluno» ou «Atleta» ----------
+// A prova escolhe a palavra (Editar prova). Troca-se em todo o texto visível, nos documentos antes de imprimir
+// e nas imagens desenhadas em canvas. Os valores dos campos de formulário e o texto a ser editado não mudam.
+const CMTermo=(()=>{
+ let termo=null,observador=null;
+ const SALTAR=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','NOSCRIPT','CODE','PRE']);
+ const casar=(orig,novo)=>orig.length>1&&orig===orig.toLocaleUpperCase('pt-PT')?novo.toLocaleUpperCase('pt-PT'):orig[0]!==orig[0].toLocaleLowerCase('pt-PT')?novo[0].toLocaleUpperCase('pt-PT')+novo.slice(1):novo;
+ function trocar(texto){
+  if(!termo||typeof texto!=='string'||!texto)return texto;
+  if(termo==='atleta'){
+   if(!/alun/i.test(texto))return texto;
+   return texto.replace(/\balun[oa]\([oa]\)/gi,m=>casar(m,'atleta')).replace(/\balun([oa])(s?)\b/gi,(m,g,s)=>casar(m,'atleta'+s));
+  }
+  if(!/atleta/i.test(texto))return texto;
+  return texto.replace(/\batleta(s?)\b/gi,(m,s)=>casar(m,'aluno'+s));
+ }
+ const ignorar=el=>SALTAR.has(el.tagName)||el.isContentEditable||!!el.closest?.('[data-cm-termo="nao"]');
+ function trocarNo(no){const v=no.nodeValue,n=trocar(v);if(n!==v)no.nodeValue=n;}
+ function trocarAtributos(el){for(const a of ['placeholder','title','aria-label']){const v=el.getAttribute?.(a);if(v){const n=trocar(v);if(n!==v)el.setAttribute(a,n);}}}
+ function varrer(raiz){
+  if(!termo||!raiz)return;
+  if(raiz.nodeType===3){if(raiz.parentElement&&!ignorar(raiz.parentElement))trocarNo(raiz);return;}
+  if(raiz.nodeType!==1&&raiz.nodeType!==9&&raiz.nodeType!==11)return;
+  if(raiz.nodeType===1&&ignorar(raiz))return;
+  const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1?(ignorar(n)?NodeFilter.FILTER_REJECT:(trocarAtributos(n),NodeFilter.FILTER_SKIP)):NodeFilter.FILTER_ACCEPT});
+  if(raiz.nodeType===1)trocarAtributos(raiz);
+  let no;while((no=w.nextNode()))trocarNo(no);
+ }
+ function ligar(){
+  if(observador||typeof MutationObserver!=='function')return;
+  observador=new MutationObserver(registos=>{
+   if(!termo)return;
+   for(const r of registos){
+    if(r.type==='characterData'){if(r.target.parentElement&&!ignorar(r.target.parentElement))trocarNo(r.target);}
+    else if(r.type==='attributes')trocarAtributos(r.target);
+    else r.addedNodes.forEach(varrer);
+   }
+  });
+  observador.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+ }
+ // Imagens desenhadas em canvas (publicações, quadros): a palavra muda também aí.
+ if(typeof CanvasRenderingContext2D!=='undefined'){
+  const P=CanvasRenderingContext2D.prototype;
+  for(const m of ['fillText','strokeText','measureText']){const original=P[m];P[m]=function(t,...resto){return original.call(this,trocar(t),...resto);};}
+ }
+ // Antes de imprimir, o documento é revisto de uma vez (a impressão não espera pelo observador).
+ window.addEventListener('beforeprint',()=>{if(termo){varrer(document.body);document.title=trocar(document.title);}});
+ function definir(novo){
+  novo=novo==='atleta'||novo==='aluno'?novo:null;
+  if(novo===termo)return;
+  termo=novo;document.documentElement.dataset.termo=novo||'';
+  if(!termo)return;
+  ligar();
+  if(document.body)varrer(document.body);
+  document.title=trocar(document.title);
+ }
+ return {definir,trocar,varrer,get termo(){return termo;}};
+})();
+window.CMTermo=CMTermo;
+
+// A palavra segue a prova que esta página está a usar.
+setInterval(()=>{CMTermo.definir((()=>{try{return (estadoFita?.provas||[]).find(p=>p&&p.id===acessoFita?.provaId)?.termo||null;}catch(e){return null;}})());},800);
+</script>
+<script>window.CM_APP={nome:"Fita · Corta-Mato",curto:"Fita",letra:"F",cor:"#75f0c5"};</script>
+<style id="cm-modo-app-css">
+.cm-app-aviso{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#0f1c2e;color:#f1f5fb;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.cm-app-aviso[hidden]{display:none}
+.cm-app-aviso span{flex:1}
+.cm-app-aviso button{min-height:38px;padding:0 14px;border:0;border-radius:10px;font:800 14px/1 inherit;cursor:pointer}
+.cm-app-aviso .cm-app-instalar{background:#75f0c5;color:#0b1220}
+.cm-app-aviso .cm-app-fechar{background:transparent;color:#9aa8be;padding:0 8px;font-size:20px}
+</style>
+<script id="cm-modo-app">
+// Leitores como uma app no telemóvel:
+// 1) podem ser instalados no ecrã principal e abrem sem as barras do navegador (manifesto criado aqui, sem ficheiros extra);
+// 2) no telemóvel, o primeiro toque põe a página em ecrã inteiro e ela fica assim (parar a câmara já não sai do ecrã inteiro).
+(function(){
+ const APP=window.CM_APP||{nome:document.title,curto:'Corta-Mato',letra:'C',cor:'#75f0c5'};
+ const telemovel=matchMedia('(max-width: 900px), (pointer: coarse)');
+ const instalada=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ window.cmModoApp=telemovel.matches;
+ telemovel.addEventListener?.('change',()=>{window.cmModoApp=telemovel.matches;});
+ function icone(t){
+  const c=document.createElement('canvas');c.width=c.height=t;const g=c.getContext('2d');
+  g.fillStyle='#0b1220';g.fillRect(0,0,t,t);g.fillStyle=APP.cor;g.beginPath();g.arc(t/2,t/2,t*.36,0,Math.PI*2);g.fill();
+  g.fillStyle='#0b1220';g.font='900 '+Math.round(t*.36)+'px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(APP.letra,t/2,t/2+t*.02);
+  return c.toDataURL('image/png');
+ }
+ try{
+  // Sem parâmetros no endereço de arranque: a sessão não fica guardada no atalho.
+  const inicio=location.origin+location.pathname;
+  const manifesto={name:APP.nome,short_name:APP.curto,start_url:inicio,scope:new URL('./',location.href).href,display:'fullscreen',display_override:['fullscreen','standalone'],orientation:'portrait',background_color:'#0b1220',theme_color:'#0b1220',
+   icons:[{src:icone(192),sizes:'192x192',type:'image/png',purpose:'any'},{src:icone(512),sizes:'512x512',type:'image/png',purpose:'any'},{src:icone(512),sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  const m=document.createElement('link');m.rel='manifest';m.href=URL.createObjectURL(new Blob([JSON.stringify(manifesto)],{type:'application/manifest+json'}));document.head.append(m);
+  const a=document.createElement('link');a.rel='apple-touch-icon';a.href=icone(180);document.head.append(a);
+ }catch(erro){console.warn('Manifesto da app indisponível.',erro);}
+ // Ecrã inteiro no primeiro toque (o navegador só o permite a partir de um toque).
+ function entrar(){
+  if(!telemovel.matches||instalada()||document.fullscreenElement||!document.documentElement.requestFullscreen)return;
+  document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+ }
+ document.addEventListener('pointerdown',entrar,{capture:true,passive:true});
+ // Aviso para instalar como app (uma vez por dispositivo, até ser fechado).
+ const CHAVE='cm.app.aviso.'+location.pathname;
+ let pedido=null,aviso=null;
+ function fechado(){try{return localStorage.getItem(CHAVE)==='1';}catch{return false;}}
+ function mostrar(){
+  if(!telemovel.matches||instalada()||fechado()||aviso)return;
+  const texto=document.createElement('span'),fechar=document.createElement('button');
+  texto.textContent=pedido?'Use o '+APP.curto+' como uma app, em ecrã inteiro.':ios?'Para abrir como uma app: toque em Partilhar e depois em «Adicionar ao ecrã principal».':'Para abrir como uma app: no menu ⋮ do navegador, escolha «Adicionar ao ecrã principal».';
+  fechar.type='button';fechar.className='cm-app-fechar';fechar.setAttribute('aria-label','Fechar o aviso');fechar.textContent='✕';
+  aviso=document.createElement('div');aviso.className='cm-app-aviso';aviso.setAttribute('role','status');aviso.append(texto);
+  if(pedido){const instalar=document.createElement('button');instalar.type='button';instalar.className='cm-app-instalar';instalar.textContent='Instalar';
+   instalar.addEventListener('click',async()=>{const p=pedido;pedido=null;aviso.hidden=true;try{await p.prompt();await p.userChoice;}catch{}});aviso.append(instalar);}
+  aviso.append(fechar);
+  fechar.addEventListener('click',()=>{aviso.hidden=true;try{localStorage.setItem(CHAVE,'1');}catch{}});
+  document.body.append(aviso);
+ }
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;aviso?.remove();aviso=null;mostrar();});
+ window.addEventListener('appinstalled',()=>{aviso?.remove();try{localStorage.setItem(CHAVE,'1');}catch{}});
+ // A câmara e os leitores ocupam o ecrã: o aviso esconde-se quando a página entra em ecrã inteiro.
+ document.addEventListener('fullscreenchange',()=>{if(aviso&&document.fullscreenElement)aviso.hidden=true;});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mostrar,1200));else setTimeout(mostrar,1200);
+})();
+</script>
+</body><!-- __EOF_INTEGRITY_CHECK_PASSED_2026__ -->
 </html>
